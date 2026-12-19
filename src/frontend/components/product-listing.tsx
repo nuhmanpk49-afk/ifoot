@@ -41,8 +41,8 @@ export async function ProductListing({ searchParams, category }: { searchParams:
       </p>
       {products.length ? (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {products.map((p, i) => (
+            <ProductCard key={p.id} product={p} eager={i < 4} />
           ))}
         </div>
       ) : (

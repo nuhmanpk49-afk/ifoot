@@ -8,7 +8,7 @@ const BASE = process.env.BASE || "http://localhost:3000";
 const OUT = new URL("../.e2e-output/layout/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const widths = [360, 390, 430, 768, 1024, 1440];
-const pages = ["/", "/shop", "/collections", "/collections/high-heel-sandals", "/product/patent-slingback-crimson", "/cart", "/wishlist", "/about", "/contact", "/policies/shipping", "/admin/login"];
+const pages = ["/", "/shop", "/collections", "/collections/high-heel-sandals", "/product/patent-slingback-crimson", "/cart", "/about", "/contact", "/policies/shipping", "/admin/login"];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 const problems = [];

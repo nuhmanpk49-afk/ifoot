@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/logo-mark.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#171313" };
+export const viewport: Viewport = { themeColor: "#161213" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

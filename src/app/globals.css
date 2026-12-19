@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  /* iFoot identity: the red and black of the logo, deepened to maroon */
-  --color-maroon: #500d20;
-  --color-burgundy: #6f102a;
-  --color-crimson: #a71930; /* brand red */
-  --color-crimson-dark: #920f2b;
-  --color-ink: #171313; /* luxury black */
-  --color-soft: #242020; /* soft black */
-  --color-ivory: #f7f0ec; /* warm white */
-  --color-champagne: #e9d6c7; /* light champagne */
-  --color-cream: #eee7e2; /* product tile: quiet warm grey so footwear stands out */
-  --color-beige: #d9c3b3;
-  --color-muted: #6e5f5a;
-  --color-line: #e2d5cc;
+  /* iFoot minimal palette: one burgundy accent on warm off-white, charcoal type */
+  --color-maroon: #6e1f2a; /* primary burgundy */
+  --color-burgundy: #6e1f2a;
+  --color-crimson: #6e1f2a; /* accent: CTAs, active states, highlights */
+  --color-crimson-dark: #561722;
+  --color-ink: #161213; /* dark anchor: type, navbar, footer, dark buttons */
+  --color-soft: #2a2725;
+  --color-ivory: #f7f4ef; /* warm alabaster: main surface */
+  --color-stone: #efe9e0; /* soft stone: alternating editorial surface */
+  --color-champagne: #e8d8c8; /* warm sand sections */
+  --color-rose: #c99fa4; /* muted dusty rose: reminder band */
+  --color-rose-deep: #c89fa3;
+  --color-cream: #efe9e0; /* product tile = stone */
+  --color-beige: #d9c7b6;
+  --color-muted: #6e6864;
+  --color-line: rgb(22 18 19 / 0.1); /* hairline borders */
 
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -25,7 +28,9 @@ html {
   background: var(--color-ivory);
   color: var(--color-ink);
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem; /* anchor/focus scrolling lands below the sticky header (h-16 / md:h-20) */
   overflow-x: clip;
+  scrollbar-gutter: stable; /* the intro's scroll lock hides the scrollbar; reserve its space so the page never shifts sideways */
 }
 body {
   font-family: var(--font-sans);
@@ -116,15 +121,15 @@ body {
 
 /* Admin: dark/champagne. Re-points the shared tokens inside the admin only, so every admin utility flips with it. */
 .admin-theme {
-  --color-cream: #171313; /* page */
+  --color-cream: #161213; /* page */
   --color-ivory: #242020; /* surfaces */
-  --color-ink: #f7f0ec; /* text; btn-primary becomes ivory-on-dark → champagne fill below */
+  --color-ink: #faf8f5; /* text; btn-primary becomes ivory-on-dark → champagne fill below */
   --color-line: #3a3131;
   --color-muted: #b8a69c;
-  --color-beige: #500d20;
-  --color-crimson: #c9354d; /* #a71930 lifted for 4.5:1 text contrast on #242020 */
-  background: #171313;
-  color: #f7f0ec;
+  --color-beige: #6e1f2a;
+  --color-crimson: #e08a96; /* burgundy lifted for >4.5:1 text contrast on #242020 */
+  background: #161213;
+  color: #faf8f5;
   color-scheme: dark;
 }
 .admin-theme .card,
@@ -135,21 +140,17 @@ body {
   background-color: #1d1919;
 }
 .admin-theme .btn-primary {
-  background-color: #e9d6c7;
-  color: #171313;
+  background-color: #e8d8c8;
+  color: #161213;
 }
 .admin-theme .btn-primary:hover {
-  background-color: #a71930;
-  color: #f7f0ec;
+  background-color: #6e1f2a;
+  color: #faf8f5;
 }
 
 /* Intro overlay is hidden before first paint for returning visitors (see IntroGate inline script). */
 html[data-intro-seen] #ifoot-intro {
   display: none;
-}
-
-[data-reveal] {
-  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

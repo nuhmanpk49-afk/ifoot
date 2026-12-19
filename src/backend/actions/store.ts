@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import { mongo, newId, type OrderDoc } from "@/backend/db/mongo";
-import { getProducts } from "@/backend/services/catalog";
 import { brand } from "@/lib/config";
 import { buildOrderMessage, orderTotal, whatsappUrl, type OrderLine } from "@/lib/whatsapp";
 
@@ -70,10 +69,4 @@ export async function createOrder(input: OrderInput): Promise<OrderResult> {
 
   const message = buildOrderMessage({ orderNumber: order.number, lines, ...customer });
   return { ok: true, number: order.number, message, whatsappUrl: whatsappUrl(brand.whatsapp, message) };
-}
-
-/** Wishlist lives in localStorage, so the page asks for its products by id. */
-export async function getWishlistProducts(ids: string[]) {
-  const wanted = new Set(ids.slice(0, 100));
-  return (await getProducts()).filter((p) => wanted.has(p.id));
 }

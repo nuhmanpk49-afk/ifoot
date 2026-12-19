@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { brand } from "@/lib/config";
 
@@ -22,23 +23,34 @@ export const policies: Record<string, { title: string; body: string[] }> = {
     title: "Privacy Policy",
     body: [
       "When you check out, we collect your name, mobile number, delivery address and any note you add, together with the items you ordered. We use this only to process and deliver your order and to contact you about it.",
-      "Your shopping bag and wishlist are stored in your own browser (local storage) and are not sent to us until you place an order.",
+      "Your shopping bag is stored in your own browser (local storage) and is not sent to us until you place an order.",
       "We do not collect or store payment card details on this website. Order messages are sent through WhatsApp, which is governed by WhatsApp's own privacy policy.",
       "To ask about or remove your data, contact us using the numbers on our Contact page.",
     ],
   },
 };
 
-export async function PolicyView({ params }: PageProps<"/policies/[slug]">) {
+async function Policy({ params }: Pick<PageProps<"/policies/[slug]">, "params">) {
   const p = policies[(await params).slug];
   if (!p) notFound();
   return (
-    <article className="container-x max-w-3xl py-12 md:py-20">
-      <p className="eyebrow">{brand.name}</p>
+    <>
       <h1 className="display mt-3 text-6xl">{p.title}</h1>
       <div className="mt-10 space-y-5 leading-relaxed text-muted">
         {p.body.map((para) => <p key={para}>{para}</p>)}
       </div>
+    </>
+  );
+}
+
+// params are awaited inside Suspense so navigations get an instant shell (Cache Components validation)
+export function PolicyView({ params }: PageProps<"/policies/[slug]">) {
+  return (
+    <article className="container-x max-w-3xl py-12 md:py-20">
+      <p className="eyebrow">{brand.name}</p>
+      <Suspense fallback={<div className="mt-3 h-16 w-2/3 animate-pulse bg-cream" />}>
+        <Policy params={params} />
+      </Suspense>
     </article>
   );
 }

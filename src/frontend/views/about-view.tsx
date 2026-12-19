@@ -6,7 +6,7 @@ export function AboutView() {
   return (
     <>
       <section className="container-x grid gap-12 py-12 md:py-20 lg:grid-cols-2 lg:items-center">
-        <div data-reveal-stagger>
+        <div>
           <p className="eyebrow">About Us</p>
           <h1 className="display mt-4 text-6xl md:text-7xl">
             Step into Comfort, <em className="text-crimson">Walk with Confidence</em>
@@ -21,13 +21,13 @@ export function AboutView() {
             grow with a strong commitment to quality, innovation and customer satisfaction.
           </p>
         </div>
-        <div className="relative aspect-[16/9] overflow-hidden" data-reveal>
+        <div className="relative aspect-[16/9] overflow-hidden">
           <Image src="/images/editorial/mules-black-lace-001-wide.webp" alt="A pair of black lace mules (AI-generated concept image)" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
         </div>
       </section>
 
       <section className="bg-ink py-16 text-ivory md:py-20">
-        <dl className="container-x grid grid-cols-2 gap-8 lg:grid-cols-4" data-reveal-stagger>
+        <dl className="container-x grid grid-cols-2 gap-8 lg:grid-cols-4">
           {brand.facts.map((f) => (
             <div key={f.label} className="border-t border-ivory/20 pt-5">
               <dd className="display text-5xl text-champagne md:text-6xl">{f.value}</dd>
@@ -37,7 +37,7 @@ export function AboutView() {
         </dl>
       </section>
 
-      <section className="container-x py-20 text-center" data-reveal>
+      <section className="container-x py-20 text-center">
         <p className="eyebrow">Visit our wholesale outlet</p>
         <address className="display mt-4 text-3xl not-italic md:text-4xl">{brand.address.join(", ")}</address>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

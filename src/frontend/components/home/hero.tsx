@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { brand } from "@/lib/config";
 
 export type HeroSlide = { src: string; mobileSrc?: string; alt: string; label: string; href: string };
@@ -17,7 +17,7 @@ const builtInSlides: HeroSlide[] = [
   { src: "/images/hero/hero-mules-black-lace-001.webp", alt: "A pair of black lace pointed mules (AI-generated concept image)", label: "Fashionable Footwear", href: "/collections/fashionable-footwear" },
   { src: "/images/hero/hero-mules-champagne-lace-001.webp", alt: "A pair of champagne lace pointed mules (AI-generated concept image)", label: "Ladies Casual Shoes", href: "/collections/ladies-casual-shoes" },
 ];
-const INTERVAL = 6000;
+const INTERVAL = 5000; // time on each slide; the crossfade itself is 1.5s (duration-[1500ms] below)
 
 /**
  * Campaign hero: deep-maroon type panel beside a full-height footwear photograph.
@@ -27,15 +27,13 @@ export function Hero({ slides: fromDb = [] }: { slides?: HeroSlide[] }) {
   const slides = fromDb.length ? fromDb : builtInSlides;
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false); // user's pause button
-  const [hovered, setHovered] = useState(false);
 
-  // auto-advance; off for reduced motion (the dots still work)
+  // continuous auto-advance through every slide, then loop; off for reduced motion (the dots still work)
   useEffect(() => {
-    if (paused || hovered || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setActive((a) => (a + 1) % slides.length), INTERVAL);
     return () => clearTimeout(t);
-  }, [active, paused, hovered, slides.length]);
+  }, [active, slides.length]);
 
   useGSAP(
     () => {
@@ -52,25 +50,21 @@ export function Hero({ slides: fromDb = [] }: { slides?: HeroSlide[] }) {
 
   return (
     <section ref={root} className="grid bg-maroon text-ivory lg:min-h-[calc(100svh-6.5rem)] lg:grid-cols-[1.05fr_1fr]">
-      {/* auto-advancing slides: crossfade + slow push-in; pauses on hover/focus and with the pause button */}
+      {/* auto-advancing slides: crossfade + slow push-in. Slides are stacked absolutely, so transitions never change layout or scroll */}
       <div
-        className="hero-photo relative order-1 aspect-[16/10] overflow-hidden bg-[#ece2db] lg:order-2 lg:aspect-auto"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setHovered(true)}
-        onBlur={() => setHovered(false)}
+        className="hero-photo relative order-1 aspect-[16/10] overflow-hidden bg-champagne lg:order-2 lg:aspect-auto"
         aria-roledescription="carousel"
         aria-label="Featured footwear"
       >
         {slides.map((s, i) => (
-          <div key={`${s.src}-${i}`} aria-hidden={i !== active} className={`absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}>
+          <div key={`${s.src}-${i}`} aria-hidden={i !== active} className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${i === active ? "opacity-100" : "opacity-0"}`}>
             <SlideImage slide={s} priority={i === 0} className={`absolute inset-0 size-full object-cover object-center ${i === active ? "kenburns animate-[kenburns_7s_ease-out_both]" : ""}`} />
           </div>
         ))}
         {/* scrim keeps the caption and dots legible on the light backdrop */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/55 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#171313]/65 via-[#171313]/20 to-transparent" />
         <div data-overlay className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-1 p-3 md:p-5">
-          <Link href={slides[active].href} className="caps group inline-flex min-h-8 items-center gap-2 text-[10px] text-ivory" aria-live={paused ? "polite" : "off"}>
+          <Link href={slides[active].href} className="caps group inline-flex min-h-8 items-center gap-2 text-[10px] text-ivory">
             <span className="text-champagne">{String(active + 1).padStart(2, "0")}</span> {slides[active].label}
             <ArrowRight className="size-3.5 transition group-hover:translate-x-1" />
           </Link>
@@ -87,15 +81,11 @@ export function Hero({ slides: fromDb = [] }: { slides?: HeroSlide[] }) {
                 <span className={`block h-0.5 transition-all duration-500 ${i === active ? "w-7 bg-ivory" : "w-4 bg-ivory/45 group-hover:bg-ivory/80"}`} />
               </button>
             ))}
-            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play slideshow" : "Pause slideshow"} className="grid size-11 place-items-center text-ivory">
-              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-            </button>
           </div>
         </div>
       </div>
 
       <div className="relative order-2 flex flex-col justify-center overflow-hidden px-5 py-14 md:px-10 lg:order-1 lg:py-20 xl:px-16">
-        <div aria-hidden className="pointer-events-none absolute -top-1/3 -left-1/4 size-[70vmax] rounded-full bg-[radial-gradient(closest-side,rgb(167_25_48/0.35),transparent)]" />
         <p className="hero-fade caps relative text-champagne">
           {brand.name} · Handmade in Kerala since {brand.founded}
         </p>

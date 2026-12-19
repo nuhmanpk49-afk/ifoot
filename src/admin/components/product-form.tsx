@@ -114,7 +114,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
             multiple
             accept="image/jpeg,image/png,image/webp,image/avif"
             onChange={(e) => setPreviews(Array.from(e.target.files ?? []).map((f) => URL.createObjectURL(f)))}
-            className="block w-full text-sm file:mr-3 file:border-0 file:bg-champagne file:px-4 file:py-2 file:text-xs file:text-[#171313]"
+            className="block w-full text-sm file:mr-3 file:border-0 file:bg-champagne file:px-4 file:py-2 file:text-xs file:text-[#161213]"
           />
           <p className="text-xs text-muted">JPG, PNG, WebP or AVIF, up to 5 MB each. 5:4 landscape, e.g. 1500 × 1200 px.</p>
         </div>

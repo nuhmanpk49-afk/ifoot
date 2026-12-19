@@ -17,7 +17,7 @@ const categories = [
   { slug: "high-heel-sandals", name: "High Heel Sandals", description: "Elevated silhouettes for every occasion.", image: "/images/products/high-heels-001.webp" },
   { slug: "fashionable-footwear", name: "Fashionable Footwear", description: "Trend-led designs with lasting quality.", image: "/images/products/mules-black-lace-001.webp" },
   { slug: "wedding-chappals", name: "Wedding Chappals", description: "Celebration footwear for your special day.", image: "/images/mule-ivory-lace.jpg" },
-  { slug: "handmade-shoes", name: "Handmade Shoes", description: "Made in our Faroke workshop.", image: "" }, // TODO: needs a single-pair image
+  { slug: "handmade-shoes", name: "Handmade Shoes", description: "Made in our Faroke workshop.", image: "/images/mule-ivory-lace.jpg" }, // client's own photo; swap for a dedicated shot
   // no products or copy yet: hidden until the client fills them in from /admin/categories
   { slug: "new-arrivals", name: "New Arrivals", description: "", image: "", visible: false },
   { slug: "womens-flats", name: "Women's Flats", description: "", image: "", visible: false },
@@ -34,6 +34,7 @@ const samples = [
     slug: "lace-pointed-mule-ivory",
     name: "Lace Pointed Mule — Ivory",
     category: "wedding-chappals",
+    alsoIn: ["handmade-shoes"],
     images: ["/images/mule-ivory-lace.jpg"], // TODO: AI image not generated yet (provider limit)
     colours: ["Ivory"],
     featured: true,
@@ -77,11 +78,14 @@ async function main() {
 
   for (const [i, { visible = true, ...cat }] of categories.entries()) {
     await c.categories.updateOne({ slug: cat.slug }, { $setOnInsert: { _id: newId(), ...cat, visible, sortOrder: i } }, { upsert: true });
+    // fill an image that is still blank (older seeds), never overwrite one set in the admin
+    if (cat.image) await c.categories.updateOne({ slug: cat.slug, image: "" }, { $set: { image: cat.image } });
   }
 
-  for (const { category, featured = false, isNew = false, bestSeller = false, ...p } of samples) {
+  for (const { category, alsoIn = [], featured = false, isNew = false, bestSeller = false, ...p } of samples) {
     const cat = await c.categories.findOne({ slug: category });
     if (!cat) throw new Error(`Missing category ${category}`);
+    const extra = (await c.categories.find({ slug: { $in: alsoIn } }).toArray()).map((x) => x._id);
     const now = new Date();
     await c.products.updateOne(
       { code: p.code },
@@ -103,10 +107,10 @@ async function main() {
           active: true,
           sample: true,
           categoryId: cat._id,
-          collectionIds: [],
           createdAt: now,
           updatedAt: now,
         },
+        $addToSet: { collectionIds: { $each: extra } }, // also lists existing samples in their extra collections
       },
       { upsert: true },
     );

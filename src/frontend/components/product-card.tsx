@@ -3,27 +3,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Eye, Heart, X } from "lucide-react";
-import { useStore } from "@/frontend/components/store-provider";
+import { Eye, X } from "lucide-react";
 import { ProductPurchase } from "@/frontend/components/product-purchase";
 import { Price } from "@/frontend/components/price";
 import type { ProductSummary } from "@/backend/services/catalog";
 
-export function ProductCard({ product, className = "" }: { product: ProductSummary; className?: string }) {
-  const { wishlist, toggleWishlist } = useStore();
+// eager: first row of a listing is the likely LCP image, so it skips lazy loading
+export function ProductCard({ product, className = "", eager = false }: { product: ProductSummary; className?: string; eager?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState(0);
-  const wished = wishlist.includes(product.id);
+  const [isOpen, setOpen] = useState(false); // dialog image mounts only while open: a hidden lazy copy of the card's src confuses Next's LCP check
   const [main, hover] = product.images;
   const discount = product.compareAtPrice && product.compareAtPrice > product.price ? Math.round((1 - product.price / product.compareAtPrice) * 100) : 0;
   const badge = discount > 0 ? `-${discount}%` : product.isNew ? "New" : product.bestSeller ? "Best seller" : "";
   const open = () => {
     setView(0);
+    setOpen(true);
     dialog.current?.showModal();
   };
 
   return (
-    <article className={`group relative ${className}`} data-reveal>
+    <article className={`group relative ${className}`}>
       {/* one fixed 5:4 frame for every product; the photos are styled shots (not cut-outs), so they fill the frame, centred */}
       <div className="relative aspect-[5/4] overflow-hidden bg-cream">
         <Link href={`/product/${product.slug}`} aria-label={product.name} className="absolute inset-0">
@@ -32,6 +32,7 @@ export function ProductCard({ product, className = "" }: { product: ProductSumma
               src={main}
               alt={product.name}
               fill
+              loading={eager ? "eager" : undefined}
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 40vw, 70vw"
               className="object-cover object-center transition duration-700 ease-luxe group-hover:scale-[1.04]"
             />
@@ -48,16 +49,6 @@ export function ProductCard({ product, className = "" }: { product: ProductSumma
         </Link>
 
         {badge && <span className="caps pointer-events-none absolute top-3 left-3 bg-ink px-2 py-1 text-[9px] text-ivory">{badge}</span>}
-
-        <button
-          type="button"
-          onClick={() => toggleWishlist(product.id)}
-          aria-pressed={wished}
-          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute top-2 right-2 grid size-10 place-items-center transition-colors hover:text-crimson"
-        >
-          <Heart className={`size-[18px] ${wished ? "fill-crimson text-crimson" : ""}`} strokeWidth={1.6} />
-        </button>
 
         {/* reference: a round black disc appears over the shoe on hover (pointer devices only; the View button below covers touch and keyboard) */}
         <button
@@ -84,7 +75,6 @@ export function ProductCard({ product, className = "" }: { product: ProductSumma
         </div>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
           <span className="truncate">{product.category.name}</span>
-          {product.sample && <span className="border border-dashed border-crimson/50 px-1 text-[9px] leading-4 tracking-wider text-crimson uppercase">Sample</span>}
         </p>
         <p className="text-[11px] text-muted">
           EU {product.sizes[0]}–{product.sizes.at(-1)} · {product.colours.join(", ") || "1 colour"}
@@ -102,6 +92,7 @@ export function ProductCard({ product, className = "" }: { product: ProductSumma
       <dialog
         ref={dialog}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
+        onClose={() => setOpen(false)}
         className="m-auto max-h-[92dvh] w-[min(58rem,calc(100%-1.5rem))] bg-ivory p-0 text-ink"
         aria-label={`${product.name} quick view`}
       >
@@ -111,7 +102,7 @@ export function ProductCard({ product, className = "" }: { product: ProductSumma
         <div className="grid gap-6 p-5 md:grid-cols-2 md:gap-10 md:p-8">
           <div>
             <div className="relative aspect-[5/4] bg-cream">
-              {product.images[view] && <Image src={product.images[view]} alt={`${product.name}, view ${view + 1}`} fill sizes="(min-width: 768px) 26rem, 90vw" className="object-contain" />}
+              {isOpen && product.images[view] && <Image src={product.images[view]} alt={`${product.name}, view ${view + 1}`} fill sizes="(min-width: 768px) 26rem, 90vw" className="object-contain" />}
               {badge && <span className="caps absolute top-3 left-3 bg-ink px-2 py-1 text-[9px] text-ivory">{badge}</span>}
             </div>
             {product.images.length > 1 && (

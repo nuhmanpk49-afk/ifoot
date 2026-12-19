@@ -57,7 +57,7 @@ function ImageInput({ name, label, spec, value, required }: { name: string; labe
         accept={ACCEPT}
         aria-label={`Upload ${label.toLowerCase()}`}
         onChange={(e) => e.target.files?.[0] && setPreview(URL.createObjectURL(e.target.files[0]))}
-        className="block w-full text-sm file:mr-3 file:border-0 file:bg-champagne file:px-4 file:py-2 file:text-xs file:text-[#171313]"
+        className="block w-full text-sm file:mr-3 file:border-0 file:bg-champagne file:px-4 file:py-2 file:text-xs file:text-[#161213]"
       />
       <input name={name} defaultValue={value} placeholder="…or paste an image URL" aria-label={`${label} URL`} className="input" onChange={(e) => setPreview(e.target.value)} />
     </fieldset>

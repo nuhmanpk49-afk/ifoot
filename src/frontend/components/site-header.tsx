@@ -4,17 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Heart, Menu, Minus, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
+import { Menu, Minus, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
 import { Logo } from "@/frontend/components/logo";
 import { useStore } from "@/frontend/components/store-provider";
 import { formatPrice } from "@/lib/config";
 
 const nav = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/collections", label: "Collections" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About" },
 ];
 
 // facts already stated elsewhere on the site; no invented offers
@@ -34,9 +31,19 @@ function HeaderWithPath() {
 }
 
 function Header({ pathname }: { pathname: string }) {
-  const { cartCount, wishlist, ready, setCartOpen } = useStore();
+  const { cartCount, ready, setCartOpen } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const search = useRef<HTMLDialogElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  // the closed drawer is inert, so move focus in on open and back to the menu button on close
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButton.current?.focus();
+  };
+  useEffect(() => {
+    if (menuOpen) closeButton.current?.focus();
+  }, [menuOpen]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -49,7 +56,7 @@ function Header({ pathname }: { pathname: string }) {
             <p key={copy} aria-hidden={copy === 1} className={`flex shrink-0 ${copy ? "motion-reduce:hidden" : ""}`}>
               {ticker.map((t) => (
                 <span key={t} className="flex items-center gap-8 pr-8 whitespace-nowrap">
-                  {t} <span className="text-crimson">✦</span>
+                  {t} <span className="text-rose">✦</span>
                 </span>
               ))}
             </p>
@@ -58,7 +65,7 @@ function Header({ pathname }: { pathname: string }) {
       </div>
       <header className="sticky top-0 z-40 border-b border-ivory/10 bg-ink text-ivory">
         <div className="container-x flex h-16 items-center justify-between gap-4 md:h-20">
-          <button type="button" className="grid size-11 place-items-center lg:hidden" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+          <button ref={menuButton} type="button" className="grid size-11 place-items-center lg:hidden" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
             <Menu className="size-5" />
           </button>
 
@@ -84,10 +91,6 @@ function Header({ pathname }: { pathname: string }) {
             <button type="button" aria-label="Search" className="grid size-11 place-items-center transition-colors hover:text-champagne" onClick={() => search.current?.showModal()}>
               <Search className="size-5" />
             </button>
-            <Link href="/wishlist" aria-label={`Wishlist (${wishlist.length})`} className="relative hidden size-11 place-items-center transition-colors hover:text-champagne sm:grid">
-              <Heart className="size-5" />
-              {ready && wishlist.length > 0 && <Badge n={wishlist.length} />}
-            </Link>
             <button type="button" aria-label={`Shopping bag (${cartCount} items)`} className="relative grid size-11 place-items-center transition-colors hover:text-champagne" onClick={() => setCartOpen(true)}>
               <ShoppingBag className="size-5" />
               {ready && cartCount > 0 && <Badge n={cartCount} />}
@@ -97,21 +100,20 @@ function Header({ pathname }: { pathname: string }) {
       </header>
 
       {/* Mobile navigation */}
-      <div className={`fixed inset-0 z-50 lg:hidden ${menuOpen ? "" : "pointer-events-none"}`} aria-hidden={!menuOpen}>
-        <div className={`absolute inset-0 bg-ink/50 transition-opacity duration-500 ${menuOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setMenuOpen(false)} />
+      <div className={`fixed inset-0 z-50 lg:hidden ${menuOpen ? "" : "pointer-events-none"}`} inert={!menuOpen}>
+        <div className={`absolute inset-0 bg-ink/50 transition-opacity duration-500 ${menuOpen ? "opacity-100" : "opacity-0"}`} onClick={closeMenu} />
         <nav
           aria-label="Mobile"
-          inert={!menuOpen}
           className={`absolute inset-y-0 left-0 flex w-[min(22rem,85vw)] flex-col bg-maroon p-6 text-ivory transition-transform duration-500 ease-luxe ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex items-center justify-between">
             <Logo light className="h-8 w-auto" />
-            <button type="button" aria-label="Close menu" className="grid size-11 place-items-center" onClick={() => setMenuOpen(false)}>
+            <button ref={closeButton} type="button" aria-label="Close menu" className="grid size-11 place-items-center" onClick={closeMenu}>
               <X className="size-5" />
             </button>
           </div>
-          <ul className="mt-10 space-y-1" onClick={(e) => (e.target as HTMLElement).closest("a") && setMenuOpen(false)}>
-            {[...nav, { href: "/wishlist", label: "Wishlist" }].map((n) => (
+          <ul className="mt-10 space-y-1" onClick={(e) => (e.target as HTMLElement).closest("a") && closeMenu()}>
+            {nav.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className="display block border-b border-ivory/10 py-3 text-4xl aria-[current=page]:text-champagne aria-[current=page]:italic">
                   {n.label}
@@ -150,12 +152,11 @@ function CartDrawer() {
   }, [cartOpen, setCartOpen]);
 
   return (
-    <div className={`fixed inset-0 z-50 ${cartOpen ? "" : "pointer-events-none"}`} aria-hidden={!cartOpen}>
+    <div className={`fixed inset-0 z-50 ${cartOpen ? "" : "pointer-events-none"}`} inert={!cartOpen}>
       <div className={`absolute inset-0 bg-ink/50 transition-opacity duration-500 ${cartOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setCartOpen(false)} />
       <aside
         role="dialog"
         aria-label="Shopping bag"
-        inert={!cartOpen}
         onClick={(e) => (e.target as HTMLElement).closest("a") && setCartOpen(false)}
         className={`absolute inset-y-0 right-0 flex w-[min(28rem,100vw)] flex-col bg-ivory transition-transform duration-500 ease-luxe ${cartOpen ? "translate-x-0 shadow-2xl" : "translate-x-full"}`}
       >

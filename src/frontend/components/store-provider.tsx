@@ -19,22 +19,20 @@ export type CartItem = {
 type Store = {
   ready: boolean;
   cart: CartItem[];
-  wishlist: string[];
   cartCount: number;
   subtotal: number;
   addToCart: (item: CartItem) => void;
   updateItem: (index: number, patch: Partial<Pick<CartItem, "size" | "quantity">>) => void;
   removeItem: (index: number) => void;
   clearCart: () => void;
-  toggleWishlist: (productId: string) => void;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
 };
 
 const StoreContext = createContext<Store | null>(null);
 const KEY = "ifoot-store-v1";
-type Persisted = { cart: CartItem[]; wishlist: string[] };
-const EMPTY: Persisted = { cart: [], wishlist: [] };
+type Persisted = { cart: CartItem[] };
+const EMPTY: Persisted = { cart: [] };
 
 // localStorage-backed external store: no hydration mismatch, syncs across tabs.
 let snapshot: Persisted | null = null;
@@ -72,11 +70,10 @@ const noop = () => () => {};
 const sameLine = (a: CartItem, b: CartItem) => a.productId === b.productId && a.size === b.size && a.colour === b.colour;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const { cart, wishlist } = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
+  const { cart } = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const [cartOpen, setCartOpen] = useState(false);
   const setCart = useCallback((fn: (c: CartItem[]) => CartItem[]) => setPersisted((s) => ({ ...s, cart: fn(s.cart) })), []);
-  const setWishlist = useCallback((fn: (w: string[]) => string[]) => setPersisted((s) => ({ ...s, wishlist: fn(s.wishlist) })), []);
 
   const addToCart = useCallback((item: CartItem) => {
     setCart((c) => {
@@ -105,18 +102,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       cart,
-      wishlist,
       cartCount: cart.reduce((n, i) => n + i.quantity, 0),
       subtotal: cart.reduce((n, i) => n + i.quantity * i.price, 0),
       addToCart,
       updateItem,
       removeItem: (index) => setCart((c) => c.filter((_, j) => j !== index)),
       clearCart: () => setCart(() => []),
-      toggleWishlist: (id) => setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id])),
       cartOpen,
       setCartOpen,
     }),
-    [ready, cart, wishlist, addToCart, updateItem, setCart, setWishlist, cartOpen],
+    [ready, cart, addToCart, updateItem, setCart, cartOpen],
   );
 
   return <StoreContext value={value}>{children}</StoreContext>;

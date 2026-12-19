@@ -6,7 +6,7 @@ export function ContactView() {
   const mapQuery = encodeURIComponent(`iFoot ${brand.address.join(" ")}`);
   return (
     <div className="container-x py-12 md:py-20">
-      <header data-reveal>
+      <header>
         <p className="eyebrow">Contact</p>
         <h1 className="display mt-3 text-6xl md:text-7xl">
           Let&apos;s <em className="text-crimson">talk</em>
@@ -14,7 +14,7 @@ export function ContactView() {
         <p className="mt-4 max-w-lg text-muted">Questions about a style, size or bulk order? Call or message us on WhatsApp.</p>
       </header>
 
-      <div className="mt-12 grid gap-5 md:grid-cols-3" data-reveal-stagger>
+      <div className="mt-12 grid gap-5 md:grid-cols-3">
         {brand.contacts.map((c) => (
           <div key={c.phone} className="card flex flex-col gap-4 p-8">
             <Phone className="size-6 text-crimson" strokeWidth={1.5} />

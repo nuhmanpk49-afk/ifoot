@@ -8,9 +8,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Site-wide scroll choreography. Opt in with attributes instead of per-component hooks:
- *  data-reveal           fade + rise when scrolled into view
- *  data-reveal-stagger   reveal direct children one after another
+ * Site-wide scroll motion, kept to transform-only parallax so content is never hidden waiting on a fade:
  *  data-parallax="0.15"  subtle vertical drift relative to scroll
  */
 export function Motion() {
@@ -20,12 +18,6 @@ export function Motion() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-          gsap.from(el, { y: 40, opacity: 0, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
-        });
-        gsap.utils.toArray<HTMLElement>("[data-reveal-stagger]").forEach((el) => {
-          gsap.from(el.children, { y: 30, opacity: 0, duration: 0.9, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } });
-        });
         gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
           const amount = Number(el.dataset.parallax) || 0.15;
           gsap.fromTo(el, { yPercent: -amount * 50 }, { yPercent: amount * 50, ease: "none", scrollTrigger: { trigger: el.parentElement, scrub: true } });

@@ -10,29 +10,14 @@ export async function SiteFooter() {
   const categories = await getCategories();
 
   return (
-    <footer className="mt-24 bg-ink text-ivory/75">
-      {/* WhatsApp ordering call-out */}
-      <div className="bg-maroon">
-        <div className="container-x flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
-          <div>
-            <p className="caps text-[10px] text-champagne">Order the easy way</p>
-            <p className="display mt-2 text-4xl text-ivory md:text-5xl">
-              Choose your pair. <em className="text-champagne">Order on WhatsApp.</em>
-            </p>
-          </div>
-          <a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-light shrink-0">
-            <WhatsAppIcon className="size-4" /> Chat with iFoot
+    <footer className="overflow-hidden bg-ink text-ivory/70">
+      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 pt-14 pb-10 sm:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-16">
+        <div className="col-span-2 space-y-5 lg:col-span-1">
+          <Logo light className="h-9 w-auto" />
+          <p className="max-w-xs font-serif text-xl leading-snug text-ivory italic">{brand.tagline}</p>
+          <a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost-light min-h-11 px-5 text-[10px]">
+            <WhatsAppIcon className="size-4" /> Order on WhatsApp
           </a>
-        </div>
-      </div>
-
-      <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
-        <div className="space-y-5">
-          <Logo light className="h-10 w-auto" />
-          <p className="font-serif text-xl text-ivory italic">{brand.tagline}</p>
-          <p className="max-w-xs text-sm leading-relaxed">
-            Handmade shoes and wedding chappals by {brand.company}, crafted in {brand.base} since {brand.founded}.
-          </p>
         </div>
 
         <FooterCol title="Shop">
@@ -47,42 +32,45 @@ export async function SiteFooter() {
         </FooterCol>
 
         <FooterCol title="iFoot">
-          <li><FooterLink href="/about">About Us</FooterLink></li>
-          <li><FooterLink href="/contact">Contact</FooterLink></li>
-          <li><FooterLink href="/wishlist">Wishlist</FooterLink></li>
+          <li><FooterLink href="/about">About</FooterLink></li>
           <li><FooterLink href="/policies/shipping">Shipping Policy</FooterLink></li>
           <li><FooterLink href="/policies/returns">Return Policy</FooterLink></li>
           <li><FooterLink href="/policies/privacy">Privacy Policy</FooterLink></li>
           {brand.instagram && (
             <li>
-              <a href={brand.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-ivory">
+              <a href={brand.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-ivory">
                 Instagram <ArrowUpRight className="size-3.5" />
               </a>
             </li>
           )}
         </FooterCol>
 
-        <FooterCol title="Contact">
+        <FooterCol title="Contact" className="col-span-2 lg:col-span-1">
           {brand.contacts.map((c) => (
             <li key={c.phone}>
-              <a href={`tel:+91${c.phone}`} className="flex items-center gap-2 hover:text-ivory">
-                <Phone className="size-4 text-crimson" /> {c.name}: {formatPhone(c.phone)}
+              <a href={`tel:+91${c.phone}`} className="flex items-center gap-2.5 tabular-nums transition-colors hover:text-ivory">
+                <Phone className="size-3.5 text-rose" strokeWidth={1.6} /> {formatPhone(c.phone)}
               </a>
             </li>
           ))}
           <li>
-            <a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-ivory">
-              <WhatsAppIcon className="size-4 text-[#3cc46d]" /> WhatsApp us
+            <a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 transition-colors hover:text-ivory">
+              <WhatsAppIcon className="size-3.5 text-rose" /> WhatsApp us
             </a>
           </li>
-          <li className="flex gap-2">
-            <MapPin className="mt-0.5 size-4 shrink-0 text-crimson" />
-            <address className="not-italic">{brand.address.join(", ")}</address>
+          <li className="flex gap-2.5">
+            <MapPin className="mt-0.5 size-3.5 shrink-0 text-rose" strokeWidth={1.6} />
+            <address className="leading-relaxed not-italic">{brand.address.join(", ")}</address>
           </li>
         </FooterCol>
       </div>
+      {/* watermark strip: sized and padded so the whole word always fits, never cropped at the top or sides */}
+      <div aria-hidden className="pointer-events-none overflow-hidden px-4 pt-2 pb-6 text-center select-none">
+        <p className="font-serif text-[clamp(3.2rem,11vw,8.5rem)] leading-[0.9] font-medium tracking-tight text-champagne/[0.1]">iFoot</p>
+      </div>
       <div className="border-t border-ivory/10">
-        <div className="container-x flex flex-col gap-2 py-6 text-xs sm:flex-row sm:justify-between">
+        {/* bottom padding keeps the floating WhatsApp button clear of the copyright line */}
+        <div className="container-x flex flex-col gap-2 pt-5 pb-24 text-xs text-ivory/50 sm:flex-row sm:justify-between sm:pb-6 sm:pr-24">
           <p>© {brand.founded}–present {brand.name}, a unit of {brand.company}.</p>
           <p>Handmade in Kerala, India</p>
         </div>
@@ -99,10 +87,10 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+function FooterCol({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <div>
-      <h2 className="caps mb-5 text-[10px] text-ivory">{title}</h2>
+    <div className={className}>
+      <h2 className="caps mb-4 text-[10px] text-ivory/40">{title}</h2>
       <ul className="space-y-3 text-sm">{children}</ul>
     </div>
   );

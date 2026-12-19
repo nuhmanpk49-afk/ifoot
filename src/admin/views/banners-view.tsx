@@ -37,7 +37,7 @@ export async function BannersView() {
                 <p className="truncate font-medium">{b.title}</p>
                 <p className="truncate text-xs text-muted">{b.href || "No link"} · order {b.sortOrder}</p>
               </div>
-              <span className={`px-2 py-0.5 text-[10px] tracking-wider uppercase ${b.active ? "bg-champagne text-[#171313]" : "bg-line text-muted"}`}>
+              <span className={`px-2 py-0.5 text-[10px] tracking-wider uppercase ${b.active ? "bg-champagne text-[#161213]" : "bg-line text-muted"}`}>
                 {b.active ? "Active" : "Hidden"}
               </span>
               <div className="flex gap-1">
