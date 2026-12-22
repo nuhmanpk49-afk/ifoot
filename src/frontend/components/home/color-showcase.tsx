@@ -41,19 +41,35 @@ function pickStyle(products: ProductSummary[]) {
   return (best.length > 1 ? best : products).slice(0, 4);
 }
 
-/** Single style on white: serif name, colour dots, and the shoe crossfading to the chosen colourway. */
+/** Single style on white: serif name, colour dots, and a track that slides sideways to the chosen colourway. */
 export function ColorShowcase({ catalog }: { catalog: ProductSummary[] }) {
   const [products] = useState(() => pickStyle(catalog));
-  const [index, setIndex] = useState(0);
+  const n = products.length;
+  // pos runs 0..n; pos === n is a copy of the first slide, so the wrap keeps sliding forward instead of rewinding
+  const [pos, setPos] = useState(0);
+  const [snap, setSnap] = useState(false); // one frame without transition while jumping from the copy back to 0
   const [paused, setPaused] = useState(false);
+  const [manual, setManual] = useState(false);
+  const index = pos % n;
   const product = products[index];
 
-  // auto-cycle; keyed on index, so a manual pick restarts the full interval instead of jumping right after
+  // auto-advance; keyed on pos, so a swatch click restarts the full 2800ms
   useEffect(() => {
-    if (paused || products.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % products.length), 2800);
+    if (paused || n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => {
+      setManual(false);
+      setPos((p) => (p >= n ? 0 : p + 1)); // >= n: transitionend was missed (background tab), restart rather than run off the track
+    }, 2800);
     return () => clearTimeout(t);
-  }, [index, paused, products.length]);
+  }, [pos, paused, n]);
+
+  useEffect(() => {
+    if (!snap) return;
+    const f = requestAnimationFrame(() => requestAnimationFrame(() => setSnap(false)));
+    return () => cancelAnimationFrame(f);
+  }, [snap]);
+
+  const slides = n > 1 ? [...products, products[0]] : products;
   const [base, variant] = splitName(product);
 
   return (
@@ -83,7 +99,10 @@ export function ColorShowcase({ catalog }: { catalog: ProductSummary[] }) {
               role="radio"
               aria-checked={i === index}
               aria-label={splitName(p)[1]}
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                setManual(true);
+                setPos(i);
+              }}
               className="grid size-12 place-items-center rounded-full ring-1 ring-transparent ring-offset-4 transition duration-300 hover:ring-line aria-checked:ring-ink"
             >
               <span className="size-10 rounded-full border border-ink/10 transition-transform duration-300 hover:scale-105" style={{ backgroundColor: swatchOf(p) }} />
@@ -91,17 +110,27 @@ export function ColorShowcase({ catalog }: { catalog: ProductSummary[] }) {
           ))}
         </div>
 
-        {/* fixed stage; every colourway is stacked and crossfades, so nothing shifts */}
-        <div className="relative mt-12 aspect-[4/3] w-full max-w-xl">
-          {products.map((p, i) => (
-            <div key={p.id} aria-hidden={i !== index} className={`absolute inset-0 transition duration-700 ease-luxe ${i === index ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"}`}>
-              {p.images[0] && <Image src={p.images[0]} alt={i === index ? p.name : ""} fill sizes="(min-width: 640px) 36rem, 90vw" className="object-contain" />}
-            </div>
-          ))}
+        {/* fixed-aspect frame; slides sit side by side and the track moves, so nothing shifts vertically */}
+        <div className="mt-12 aspect-[4/3] w-full max-w-xl overflow-hidden">
+          <div
+            className={`flex h-full ${snap ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"}`}
+            style={{ transform: `translateX(-${pos * 100}%)` }}
+            onTransitionEnd={(e) => {
+              if (e.target !== e.currentTarget || pos !== n) return;
+              setSnap(true);
+              setPos(0);
+            }}
+          >
+            {slides.map((p, i) => (
+              <div key={i === n ? "loop-copy" : p.id} aria-hidden={i !== pos} className="relative h-full w-full shrink-0">
+                {p.images[0] && <Image src={p.images[0]} alt={i === pos ? p.name : ""} fill sizes="(min-width: 640px) 36rem, 90vw" className="object-contain" />}
+              </div>
+            ))}
+          </div>
         </div>
         <div aria-hidden className="mx-auto -mt-2 h-3 w-1/2 max-w-xs rounded-[50%] bg-ink/10 blur-md" />
 
-        <p className="mt-10 text-sm text-muted" aria-live={paused ? "polite" : "off"}>
+        <p className="mt-10 text-sm text-muted" aria-live={paused || manual ? "polite" : "off"}>
           {variant} · <span className="text-ink">{formatPrice(product.price)}</span>
         </p>
         <Link href={`/product/${product.slug}`} className="caps group mt-4 inline-flex min-h-11 items-center gap-2 text-[11px] text-ink hover:text-crimson">
