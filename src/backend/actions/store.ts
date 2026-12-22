@@ -39,18 +39,38 @@ export async function createOrder(input: OrderInput): Promise<OrderResult> {
   }
   const { items, ...customer } = parsed.data;
 
+  let placed: Awaited<ReturnType<typeof placeOrder>>;
+  try {
+    placed = await placeOrder(items, customer);
+  } catch (e) {
+    // a DB outage must not throw: the client would land on the error page and lose the filled-in form
+    console.error("[order] could not save order:", (e as Error).message);
+    return { ok: false, error: "We couldn't place your order just now. Please try again in a moment, or message us on WhatsApp." };
+  }
+  if ("error" in placed) return { ok: false, error: placed.error };
+  const { lines, order } = placed;
+
+  const message = buildOrderMessage({ orderNumber: order.number, lines, ...customer });
+  return { ok: true, number: order.number, message, whatsappUrl: whatsappUrl(brand.whatsapp, message) };
+}
+
+type Parsed = z.output<typeof schema>;
+
+type Line = OrderLine & { productId: string };
+
+async function placeOrder(items: Parsed["items"], customer: Omit<Parsed, "items">): Promise<{ error: string } | { lines: Line[]; order: OrderDoc }> {
   // Prices, sizes and stock come from the database, never from the browser.
   const c = await mongo();
   const products = (await c.products.find({ _id: { $in: items.map((i) => i.productId) }, active: true }).toArray()).map(({ _id, ...p }) => ({ id: _id, ...p }));
-  const lines: (OrderLine & { productId: string })[] = [];
+  const lines: Line[] = [];
   for (const item of items) {
     const p = products.find((x) => x.id === item.productId);
-    if (!p) return { ok: false, error: "An item in your bag is no longer available. Please remove it and try again." };
-    if (!p.sizes.includes(item.size)) return { ok: false, error: `Size ${item.size} is not available for ${p.name}.` };
+    if (!p) return { error: "An item in your bag is no longer available. Please remove it and try again." };
+    if (!p.sizes.includes(item.size)) return { error: `Size ${item.size} is not available for ${p.name}.` };
     const colour = p.colours.length ? item.colour : "Standard";
-    if (p.colours.length && !p.colours.includes(colour)) return { ok: false, error: `${colour} is not available for ${p.name}.` };
+    if (p.colours.length && !p.colours.includes(colour)) return { error: `${colour} is not available for ${p.name}.` };
     const qtyOfProduct = items.filter((i) => i.productId === p.id).reduce((n, i) => n + i.quantity, 0);
-    if (qtyOfProduct > p.stock) return { ok: false, error: `Only ${p.stock} of ${p.name} in stock.` };
+    if (qtyOfProduct > p.stock) return { error: `Only ${p.stock} of ${p.name} in stock.` };
     lines.push({ productId: p.id, name: p.name, code: p.code, size: item.size, colour, quantity: item.quantity, unitPrice: p.price });
   }
 
@@ -67,6 +87,5 @@ export async function createOrder(input: OrderInput): Promise<OrderResult> {
   };
   await c.orders.insertOne(order);
 
-  const message = buildOrderMessage({ orderNumber: order.number, lines, ...customer });
-  return { ok: true, number: order.number, message, whatsappUrl: whatsappUrl(brand.whatsapp, message) };
+  return { lines, order };
 }
