@@ -20,7 +20,7 @@ export const brand = {
   address: ["Cherootty Road, Kurial Lane", "Nalanda Auditorium Road", "Calicut, Kerala, India"],
   // Number that receives WhatsApp orders, international format without "+".
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918891648870",
-  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
+  instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/ifoot___?evlk=emNxeG14ZzJzdzE5",
   introVideo: process.env.NEXT_PUBLIC_INTRO_VIDEO || "",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
 } as const;

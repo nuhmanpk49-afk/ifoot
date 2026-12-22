@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { Logo } from "@/frontend/components/logo";
 import { WhatsAppIcon } from "@/frontend/components/whatsapp-icon";
 import { brand, formatPhone } from "@/lib/config";
@@ -36,13 +36,11 @@ export async function SiteFooter() {
           <li><FooterLink href="/policies/shipping">Shipping Policy</FooterLink></li>
           <li><FooterLink href="/policies/returns">Return Policy</FooterLink></li>
           <li><FooterLink href="/policies/privacy">Privacy Policy</FooterLink></li>
-          {brand.instagram && (
-            <li>
-              <a href={brand.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition-colors hover:text-ivory">
-                Instagram <ArrowUpRight className="size-3.5" />
-              </a>
-            </li>
-          )}
+          <li>
+            <a href={brand.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-ivory">
+              <InstagramIcon className="size-4 text-champagne" /> Instagram
+            </a>
+          </li>
         </FooterCol>
 
         <FooterCol title="Contact" className="col-span-2 lg:col-span-1">
@@ -76,6 +74,17 @@ export async function SiteFooter() {
         </div>
       </div>
     </footer>
+  );
+}
+
+// Lucide dropped brand glyphs; the Instagram mark as strokes, sized like the other footer icons.
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden="true" className={className}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
   );
 }
 

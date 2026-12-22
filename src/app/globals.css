@@ -8,9 +8,9 @@
   --color-crimson-dark: #561722;
   --color-ink: #161213; /* dark anchor: type, navbar, footer, dark buttons */
   --color-soft: #2a2725;
-  --color-ivory: #f7f4ef; /* warm alabaster: main surface */
+  --color-ivory: #f7f0ec; /* warm ivory: main surface */
   --color-stone: #efe9e0; /* soft stone: alternating editorial surface */
-  --color-champagne: #e8d8c8; /* warm sand sections */
+  --color-champagne: #e9d6c7; /* champagne: warm sand sections */
   --color-rose: #c99fa4; /* muted dusty rose: reminder band */
   --color-rose-deep: #c89fa3;
   --color-cream: #efe9e0; /* product tile = stone */
@@ -140,7 +140,7 @@ body {
   background-color: #1d1919;
 }
 .admin-theme .btn-primary {
-  background-color: #e8d8c8;
+  background-color: #e9d6c7;
   color: #161213;
 }
 .admin-theme .btn-primary:hover {

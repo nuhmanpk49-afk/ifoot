@@ -16,7 +16,11 @@ export async function uploadImage(file: File) {
   if (file.size > MAX_BYTES) throw new Error("Images must be under 5 MB");
 
   const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: apiSecret } = process.env;
-  if (cloud && key && apiSecret) {
+  const missing = Object.entries({ CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: apiSecret })
+    .filter(([, v]) => !v)
+    .map(([k]) => k);
+
+  if (!missing.length) {
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const folder = "ifoot/products";
     const signature = createHash("sha1").update(`folder=${folder}&timestamp=${timestamp}${apiSecret}`).digest("hex");
@@ -24,16 +28,20 @@ export async function uploadImage(file: File) {
     body.set("file", file);
     body.set("folder", folder);
     body.set("timestamp", timestamp);
-    body.set("api_key", key);
+    body.set("api_key", key!);
     body.set("signature", signature);
     const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, { method: "POST", body });
-    if (!res.ok) throw new Error(`Image upload failed (${res.status})`);
-    return ((await res.json()) as { secure_url: string }).secure_url;
+    const json = (await res.json().catch(() => ({}))) as { secure_url?: string; error?: { message?: string } };
+    // Cloudinary's message says what's wrong ("Invalid Signature", "Invalid api_key", unknown cloud name)
+    if (!res.ok || !json.secure_url) throw new Error(`Image upload failed (${res.status}): ${json.error?.message ?? "no URL returned"}`);
+    return json.secure_url;
   }
 
+  // public/uploads is local-dev only: a serverless filesystem (Vercel) is read-only and not persistent
   if (process.env.NODE_ENV === "production") {
-    throw new Error("Image storage is not configured. Set the CLOUDINARY_* environment variables.");
+    throw new Error(`Image storage is not configured. Missing: ${missing.join(", ")}`);
   }
+  if (missing.length < 3) console.warn(`[upload] Cloudinary partly configured (missing ${missing.join(", ")}); saving to public/uploads instead`);
   const dir = path.join(process.cwd(), "public", "uploads");
   await mkdir(dir, { recursive: true });
   const name = `${randomUUID()}.${ext}`;

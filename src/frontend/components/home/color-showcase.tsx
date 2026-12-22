@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { formatPrice } from "@/lib/config";
 import type { ProductSummary } from "@/backend/services/catalog";
@@ -20,7 +20,7 @@ const swatches: Record<string, string> = {
   white: "#ffffff",
   noir: "#161213",
   black: "#161213",
-  champagne: "#dcc3a8",
+  champagne: "#e9d6c7",
   gold: "#c9a96e",
   tan: "#b98a5e",
   brown: "#6b4a35",
@@ -31,7 +31,7 @@ const swatches: Record<string, string> = {
   pink: "#d8a8ac",
   rose: "#d8a8ac",
 };
-const swatchOf = (p: ProductSummary) => swatches[(p.colours[0] ?? splitName(p)[1]).toLowerCase()] ?? "#e8d8c8";
+const swatchOf = (p: ProductSummary) => swatches[(p.colours[0] ?? splitName(p)[1]).toLowerCase()] ?? "#e9d6c7";
 
 /** The style with the most colourways (products sharing a base name); falls back to the first three products. */
 function pickStyle(products: ProductSummary[]) {
@@ -45,11 +45,28 @@ function pickStyle(products: ProductSummary[]) {
 export function ColorShowcase({ catalog }: { catalog: ProductSummary[] }) {
   const [products] = useState(() => pickStyle(catalog));
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const product = products[index];
+
+  // auto-cycle; keyed on index, so a manual pick restarts the full interval instead of jumping right after
+  useEffect(() => {
+    if (paused || products.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % products.length), 2800);
+    return () => clearTimeout(t);
+  }, [index, paused, products.length]);
   const [base, variant] = splitName(product);
 
   return (
-    <section aria-labelledby="colour-title" className="bg-stone py-24 md:py-32">
+    // pause only for a mouse hover or keyboard focus: a tap on a touch screen must not freeze the cycle
+    <section
+      id="colours"
+      aria-labelledby="colour-title"
+      className="isolate scroll-mt-24 bg-stone py-24 md:py-32"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
+    >
       <div className="container-x flex flex-col items-center text-center">
         <h2 id="colour-title" className="display text-5xl text-ink sm:text-6xl md:text-7xl">
           {base}
@@ -84,7 +101,7 @@ export function ColorShowcase({ catalog }: { catalog: ProductSummary[] }) {
         </div>
         <div aria-hidden className="mx-auto -mt-2 h-3 w-1/2 max-w-xs rounded-[50%] bg-ink/10 blur-md" />
 
-        <p className="mt-10 text-sm text-muted" aria-live="polite">
+        <p className="mt-10 text-sm text-muted" aria-live={paused ? "polite" : "off"}>
           {variant} · <span className="text-ink">{formatPrice(product.price)}</span>
         </p>
         <Link href={`/product/${product.slug}`} className="caps group mt-4 inline-flex min-h-11 items-center gap-2 text-[11px] text-ink hover:text-crimson">
